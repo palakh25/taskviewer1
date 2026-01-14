@@ -1,0 +1,771 @@
+I’ll recreate this UI as a clean, responsive HTML/CSS mock (header, KPI pills, toolbar, left icon rail, and the checklist table with row states). Then I’ll generate a single self-contained HTML file you can open in a browser.
+
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Task Viewer – Mock</title>
+  <style>
+    :root{
+      --pink:#ff00a8;
+      --pink-100:#f9dbe7;
+      --blue:#66cfff;
+      --blue-100:#dff5ff;
+      --blue-200:#bfeaff;
+      --ink:#111;
+      --muted:#6b7280;
+      --line:#d7dde3;
+      --panel:#ffffff;
+      --bg:#ffffff;
+      --nav:#d9d9dd;
+      --row-cyan:#f3fbff;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background:var(--bg);
+      color:var(--ink);
+    }
+
+    /* --- Layout --- */
+    .page{
+      display:grid;
+      grid-template-columns: 76px 1fr;
+      min-height:100vh;
+    }
+
+    /* Left icon rail */
+    .rail{
+      background:#efeff1;
+      border-right:1px solid #e5e7eb;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      padding:14px 0;
+      gap:14px;
+    }
+    .rail .ico{
+      width:44px;height:44px;
+      border-radius:12px;
+      display:grid;place-items:center;
+      color:#555;
+    }
+    .rail .ico svg{width:22px;height:22px;opacity:.85}
+    .rail .spacer{flex:1}
+    .rail .ico:hover{background:#e6e6ea}
+
+    /* Main */
+    .main{
+      padding:22px 26px 40px;
+    }
+
+    /* Top brand row */
+    .topbar{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:16px;
+    }
+    .brand{
+      display:flex;
+      align-items:flex-start;
+      gap:14px;
+      min-width:260px;
+    }
+    .logo{
+      font-weight:900;
+      letter-spacing:.3px;
+      font-size:34px;
+      line-height:1;
+      user-select:none;
+    }
+    .logo .sky{color:#3db6ff;font-style:italic}
+    .logo .stem{color:#111}
+    .brand small{
+      display:block;
+      margin-top:2px;
+      color:#999;
+      font-size:11px;
+      letter-spacing:.2px;
+    }
+
+    .welcome{
+      flex:1;
+      padding-top:6px;
+    }
+    .welcome h1{
+      margin:0;
+      font-size:22px;
+      font-weight:800;
+    }
+    .welcome .date{
+      margin-top:2px;
+      color:#777;
+      font-size:13px;
+    }
+
+    /* Section title */
+    .section-title{
+      margin:18px 0 10px;
+      font-size:22px;
+      font-weight:800;
+    }
+
+    /* KPI pill */
+    .kpi{
+      position:relative;
+      border:2px solid var(--blue);
+      border-radius:10px;
+      padding:18px 18px;
+      background:var(--panel);
+      overflow:hidden;
+    }
+    .kpi::after{
+      content:"";
+      position:absolute;
+      right:0;top:0;
+      width:230px;height:100%;
+      background:linear-gradient(135deg, transparent 0 42%, #bfeaff 42% 100%);
+      opacity:.85;
+      pointer-events:none;
+    }
+    .kpi-row{
+      position:relative;
+      display:flex;
+      align-items:center;
+      gap:54px;
+    }
+    .kpi-item{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      min-width:260px;
+    }
+    .kpi-icon{
+      width:44px;height:44px;border-radius:50%;
+      display:grid;place-items:center;
+      border:2px solid var(--pink);
+      color:var(--pink);
+      font-weight:800;
+    }
+    .kpi-icon.filled{background:var(--pink); border-color:var(--pink); color:#fff;}
+    .kpi-label{
+      font-weight:800;
+      font-size:18px;
+    }
+    .kpi-sub{
+      color:#333;
+      font-weight:800;
+      margin-left:6px;
+    }
+    .kpi-user{
+      margin-left:auto;
+      position:relative;
+      z-index:1;
+      width:54px;height:54px;border-radius:50%;
+      background:radial-gradient(circle at 30% 30%, #ffd1f0 0 35%, #ff54c7 35% 100%);
+      display:grid;place-items:center;
+      font-weight:900;
+      border:2px solid #00000010;
+    }
+
+    /* Toolbar */
+    .toolbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      padding:14px 0 8px;
+    }
+    .tool-left{
+      display:flex;
+      align-items:center;
+      gap:18px;
+      flex-wrap:wrap;
+    }
+    .btn{
+      border:1px solid #cfefff;
+      background:#d8f2ff;
+      color:#111;
+      padding:8px 10px;
+      border-radius:6px;
+      font-weight:700;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      cursor:pointer;
+    }
+    .btn .plus{
+      width:18px;height:18px;border-radius:4px;
+      background:#a9e7ff;
+      display:grid;place-items:center;
+      font-weight:900;
+    }
+    .linktool{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      color:#111;
+      cursor:pointer;
+      padding:6px 6px;
+      border-radius:6px;
+    }
+    .linktool:hover{background:#f3f4f6}
+    .linktool svg{width:18px;height:18px;opacity:.8}
+
+    .dropdown{
+      position:relative;
+    }
+    .dropbtn{
+      border:2px solid var(--pink);
+      background:#fff;
+      padding:9px 12px;
+      border-radius:10px;
+      font-weight:800;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      cursor:pointer;
+      min-width:140px;
+      justify-content:space-between;
+    }
+    .menu{
+      position:absolute;
+      right:0;
+      top:46px;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:10px;
+      box-shadow:0 10px 30px rgba(0,0,0,.08);
+      overflow:hidden;
+      min-width:190px;
+      display:none;
+      z-index:10;
+    }
+    .menu a{
+      display:block;
+      padding:10px 12px;
+      text-decoration:none;
+      color:#111;
+      font-weight:700;
+      font-size:14px;
+    }
+    .menu a:hover{background:#f7f7fb}
+    .dropdown.open .menu{display:block}
+
+    /* Checklist header line */
+    .checklist-title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:20px;
+      font-weight:900;
+      margin:4px 0 12px;
+    }
+    .pink-dot{
+      width:10px;height:10px;border-radius:2px;background:var(--pink);
+    }
+
+    /* Table */
+    .table-wrap{
+      border:2px solid #bdbdbd;
+      background:#fff;
+      position:relative;
+    }
+    .table-wrap::before{
+      content:"";
+      position:absolute;
+      left:0;top:0;
+      width:10px;height:100%;
+      background:var(--pink);
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 90px 90px 120px 130px 90px 100px 80px 80px 40px;
+      align-items:center;
+    }
+    .thead{
+      background:var(--blue-100);
+      border-bottom:2px solid #9aa0a6;
+      padding-left:10px; /* to clear magenta bar */
+    }
+    .thead .cell{
+      padding:14px 10px;
+      font-weight:900;
+      font-size:13.5px;
+      color:#111;
+    }
+
+    .row{
+      border-top:1px solid #e9edf1;
+      padding-left:10px;
+    }
+    .row .cell{
+      padding:14px 10px;
+      font-size:14px;
+      color:#111;
+    }
+    .row.pink{ background:var(--pink-100); }
+    .row.cyan{ background:var(--row-cyan); }
+    .row.white{ background:#fff; }
+
+    .taskcell{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-height:22px;
+    }
+    .chk{
+      width:16px;height:16px;border-radius:2px;
+      border:1.5px solid #b9c3cc;
+      background:#fff;
+      flex:0 0 auto;
+    }
+    .exp{
+      width:10px;height:10px;border-radius:2px;
+      background:var(--pink);
+      display:inline-block;
+      position:relative;
+      flex:0 0 auto;
+    }
+    .exp::after{
+      content:"";
+      position:absolute;inset:0;
+      background:linear-gradient(#fff,#fff);
+      clip-path: polygon(20% 45%, 80% 45%, 80% 55%, 20% 55%);
+      opacity:.9;
+    }
+    .indent-0{padding-left:0}
+    .indent-1{padding-left:22px}
+    .indent-2{padding-left:44px}
+
+    .taskname{
+      font-weight:800;
+    }
+    .muted{color:var(--muted)}
+    .status-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-weight:800;
+      color:#111;
+    }
+    .avatar{
+      width:30px;height:30px;border-radius:50%;
+      background:#6cc9ff;
+      display:grid;place-items:center;
+      font-weight:900;
+      font-size:12px;
+      color:#000;
+      margin-left:auto;
+    }
+    .avatar.pink{
+      background:var(--pink);
+      color:#000;
+    }
+    .center{display:flex;align-items:center;justify-content:center}
+    .pos{color:#1aa100;font-weight:900}
+    .nowrap{white-space:nowrap}
+
+    /* Small action icon (comment/bubble) */
+    .bubble{
+      width:18px;height:18px;opacity:.55;flex:0 0 auto;
+    }
+
+    /* Responsive: allow horizontal scroll */
+    .table-wrap{overflow:auto}
+    .table-inner{min-width:980px}
+
+    @media (max-width: 980px){
+      .kpi-item{min-width:220px}
+      .welcome h1{font-size:20px}
+      .section-title{font-size:20px}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <!-- LEFT ICON RAIL -->
+    <aside class="rail" aria-label="Navigation">
+      <div class="ico" title="Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path>
+        </svg>
+      </div>
+      <div class="ico" title="Tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 11l3 3L22 4"></path><path d="M22 12v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+      </div>
+      <div class="ico" title="Download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path>
+        </svg>
+      </div>
+      <div class="ico" title="Users">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </div>
+      <div class="ico" title="Reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 19V5"></path><path d="M4 19h16"></path>
+          <path d="M8 17V9"></path><path d="M12 17V7"></path><path d="M16 17v-4"></path>
+        </svg>
+      </div>
+      <div class="spacer"></div>
+      <div class="ico" title="Mail">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 4h16v16H4z"></path><path d="M22 6l-10 7L2 6"></path>
+        </svg>
+      </div>
+      <div class="ico" title="Calendar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 4h18v18H3z"></path><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path>
+        </svg>
+      </div>
+      <div class="ico" title="Help">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.1 9a3 3 0 1 1 5.8 1c0 2-3 2-3 4"></path>
+          <path d="M12 17h.01"></path>
+        </svg>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+      <div class="topbar">
+        <div class="brand" aria-label="Brand">
+          <div>
+            <div class="logo">
+              <span class="sky">SKY</span><span class="stem">STEM</span>
+            </div>
+            <small>Crystal Clear Close</small>
+          </div>
+        </div>
+
+        <div class="welcome">
+          <h1>Welcome Back, Palakh</h1>
+          <div class="date">December 5, 2025</div>
+        </div>
+      </div>
+
+      <div class="section-title">Task Viewer</div>
+
+      <!-- KPI PILL -->
+      <section class="kpi" aria-label="Task Summary">
+        <div class="kpi-row">
+          <div class="kpi-item">
+            <div class="kpi-icon filled" aria-hidden="true"></div>
+            <div class="kpi-label">Completed:<span class="kpi-sub">2</span></div>
+          </div>
+
+          <div class="kpi-item">
+            <div class="kpi-icon" aria-hidden="true">◐</div>
+            <div class="kpi-label">In Progress:<span class="kpi-sub">1</span></div>
+          </div>
+
+          <div class="kpi-item">
+            <div class="kpi-icon" aria-hidden="true">:)</div>
+            <div class="kpi-label">Not Started:<span class="kpi-sub">2</span></div>
+          </div>
+
+          <div class="kpi-user" title="User">PK</div>
+        </div>
+      </section>
+
+      <!-- TOOLBAR -->
+      <div class="toolbar" aria-label="Toolbar">
+        <div class="tool-left">
+          <button class="btn" type="button">
+            <span>New Task</span>
+            <span class="plus">+</span>
+          </button>
+
+          <div class="linktool" role="button" tabindex="0">
+            <span>Custom Grid</span>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/>
+              <circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/>
+              <circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>
+            </svg>
+          </div>
+
+          <div class="linktool" role="button" tabindex="0">
+            <span>Download</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path>
+            </svg>
+          </div>
+
+          <div class="linktool" role="button" tabindex="0">
+            <span>Filter</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 5h18l-7 8v6l-4 2v-8z"></path>
+            </svg>
+          </div>
+
+          <div class="linktool" role="button" tabindex="0">
+            <span>Sort</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M11 5h10"></path><path d="M11 9h7"></path><path d="M11 13h4"></path>
+              <path d="M3 17l3 3 3-3"></path><path d="M6 4v16"></path>
+            </svg>
+          </div>
+
+          <div class="linktool" role="button" tabindex="0">
+            <span>Delete</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 6h18"></path><path d="M8 6V4h8v2"></path>
+              <path d="M19 6l-1 14H6L5 6"></path>
+            </svg>
+          </div>
+        </div>
+
+        <div class="dropdown" id="taskDrop">
+          <button class="dropbtn" type="button" aria-haspopup="true" aria-expanded="false">
+            <span>All Tasks</span>
+            <span>▾</span>
+          </button>
+          <div class="menu" role="menu" aria-label="Task filter">
+            <a href="#" role="menuitem">All Tasks</a>
+            <a href="#" role="menuitem">Completed</a>
+            <a href="#" role="menuitem">In Progress</a>
+            <a href="#" role="menuitem">Not Started</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="checklist-title">
+        <span class="pink-dot"></span>
+        <span>Consolidated Close Checklist</span>
+      </div>
+
+      <!-- TABLE -->
+      <section class="table-wrap" aria-label="Checklist Table">
+        <div class="table-inner">
+          <div class="thead grid" role="row">
+            <div class="cell" role="columnheader">
+              <div class="taskcell">
+                <span class="chk" aria-hidden="true"></span>
+                <span class="taskname">Check Intercompany Accounts Matching</span>
+              </div>
+            </div>
+            <div class="cell center" role="columnheader">Acct</div>
+            <div class="cell center" role="columnheader">Tdoc</div>
+            <div class="cell center" role="columnheader">Due Date</div>
+            <div class="cell center" role="columnheader">Status</div>
+            <div class="cell center" role="columnheader">Owner</div>
+            <div class="cell center" role="columnheader">Reviewer</div>
+            <div class="cell center" role="columnheader">CDoc</div>
+            <div class="cell center" role="columnheader">+/- Days</div>
+            <div class="cell center" role="columnheader">-</div>
+          </div>
+
+          <!-- ROWS -->
+          <div class="row pink grid" role="row">
+            <div class="cell" role="cell">
+              <div class="taskcell indent-0">
+                <span class="exp" aria-hidden="true"></span>
+                <span class="taskname">Check Intercompany Accounts Matching</span>
+                <svg class="bubble" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell center nowrap">1/8/2026</div>
+            <div class="cell center nowrap">Not Started</div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell center nowrap">In Progress</div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+          </div>
+
+          <div class="row pink grid" role="row">
+            <div class="cell" role="cell">
+              <div class="taskcell indent-1">
+                <span class="exp" aria-hidden="true"></span>
+                <span class="taskname">Data Validation</span>
+                <svg class="bubble" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell center nowrap">In Progress</div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+          </div>
+
+          <div class="row cyan grid" role="row">
+            <div class="cell" role="cell">
+              <div class="taskcell indent-0">
+                <span class="chk" aria-hidden="true"></span>
+                <span class="muted">Allowance for Bad Debt</span>
+              </div>
+            </div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell center nowrap">In Progress</div>
+            <div class="cell center"><span class="avatar">SM</span></div>
+            <div class="cell center"><span class="avatar">SM</span></div>
+            <div class="cell center">2</div>
+            <div class="cell center pos">+2</div>
+            <div class="cell"></div>
+          </div>
+
+          <div class="row pink grid" role="row">
+            <div class="cell" role="cell">
+              <div class="taskcell indent-0">
+                <span class="exp" aria-hidden="true"></span>
+                <span class="taskname">Check NET_INCOME verses NET_INCOME2.</span>
+                <svg class="bubble" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell center nowrap">In Progress</div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+          </div>
+
+          <div class="row pink grid" role="row">
+            <div class="cell" role="cell">
+              <div class="taskcell indent-1">
+                <span class="exp" aria-hidden="true"></span>
+                <span class="taskname">Actual Data Load</span>
+                <svg class="bubble" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell center nowrap">In Progress</div>
+            <div class="cell center"><span class="avatar pink">PK</span></div>
+            <div class="cell center"><span class="avatar">SM</span></div>
+          </div>
+
+          <div class="row cyan grid" role="row">
+            <div class="cell" role="cell">
+              <div class="taskcell indent-1">
+                <span style="width:14px;height:14px;border-radius:2px;background:#bfeaff;display:inline-block"></span>
+                <span class="muted">0624T1829</span>
+              </div>
+            </div>
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+            <div class="cell"></div><div class="cell"></div>
+            <div class="cell center nowrap">In Progress</div>
+            <div class="cell"></div><div class="cell"></div>
+          </div>
+
+          <div class="row pink grid" role="row">
+            <div class="cell" role="cell">
+              <div class="taskcell indent-0">
+                <span class="exp" aria-hidden="true"></span>
+                <span class="taskname">Consolidation</span>
+                <svg class="bubble" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+            <div class="cell"></div><div class="cell"></div>
+            <div class="cell center nowrap">In Progress</div>
+            <div class="cell"></div><div class="cell"></div>
+          </div>
+
+          <div class="row pink grid" role="row">
+            <div class="cell" role="cell">
+              <div class="taskcell indent-1">
+                <span class="exp" aria-hidden="true"></span>
+                <span class="taskname">Actual Data Load</span>
+                <svg class="bubble" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+            <div class="cell"></div><div class="cell"></div>
+            <div class="cell center nowrap">In Progress</div>
+            <div class="cell"></div><div class="cell"></div>
+          </div>
+
+          <div class="row cyan grid" role="row">
+            <div class="cell" role="cell">
+              <div class="taskcell indent-1">
+                <span style="width:14px;height:14px;border-radius:2px;background:#bfeaff;display:inline-block"></span>
+                <span class="muted">0624T1762</span>
+              </div>
+            </div>
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+            <div class="cell"></div><div class="cell"></div>
+            <div class="cell center nowrap">In Progress</div>
+            <div class="cell"></div><div class="cell"></div>
+          </div>
+
+          <div class="row white grid" role="row">
+            <div class="cell" role="cell">
+              <div class="taskcell indent-1">
+                <span style="width:14px;height:14px;border-radius:2px;background:#bfeaff;display:inline-block"></span>
+                <span class="muted">0624T1793</span>
+              </div>
+            </div>
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+            <div class="cell"></div><div class="cell"></div>
+            <div class="cell center nowrap">In Progress</div>
+            <div class="cell"></div><div class="cell"></div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Simple dropdown behavior
+    const dd = document.getElementById('taskDrop');
+    const btn = dd.querySelector('.dropbtn');
+
+    btn.addEventListener('click', () => {
+      const open = dd.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!dd.contains(e.target)) {
+        dd.classList.remove('open');
+        btn.setAttribute('aria-expanded','false');
+      }
+    });
+  </script>
+</body>
+</html>
+```
